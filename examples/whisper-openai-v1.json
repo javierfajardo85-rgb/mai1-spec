@@ -1,0 +1,37 @@
+{
+  "aid": "whisper-openai-v1",
+  "version": "1.0",
+  "identity": {
+    "name": "OpenAI Whisper",
+    "task": "transcribe_audio"
+  },
+  "logic": {
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "audio_file": { "type": "string", "description": "Path to audio file" },
+        "model": { "type": "string", "enum": ["tiny", "base", "small", "medium", "large"] },
+        "language": { "type": "string", "description": "ISO 639-1 language code (optional)" }
+      },
+      "required": ["audio_file"]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "segments": { "type": "array" },
+        "language": { "type": "string" }
+      }
+    }
+  },
+  "trust": {
+    "reliability_score": 0.95,
+    "latency_ms": 2400,
+    "status": "active"
+  },
+  "action": {
+    "source_url": "https://github.com/openai/whisper",
+    "install_cmd": "pip install openai-whisper",
+    "execute_cmd": "whisper --model base --help"
+  }
+}

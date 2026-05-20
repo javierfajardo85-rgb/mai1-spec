@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiaam.xyz/mai1.schema.json",
+  "title": "MAI-1",
+  "description": "Machine-Actionable Intent — AI tool contract schema v1.0",
+  "type": "object",
+  "required": ["aid", "version", "identity", "logic", "trust", "action"],
+  "additionalProperties": false,
+  "properties": {
+    "aid": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$",
+      "description": "Unique kebab-case identifier. Immutable once published."
+    },
+    "version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "MAI-1 spec version."
+    },
+    "identity": {
+      "type": "object",
+      "required": ["name", "task"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Human-readable tool name."
+        },
+        "task": {
+          "type": "string",
+          "pattern": "^[a-z]+_[a-z_]+$",
+          "description": "verb_noun format — e.g. transcribe_audio, search_web."
+        }
+      }
+    },
+    "logic": {
+      "type": "object",
+      "required": ["input_schema", "output_schema"],
+      "additionalProperties": false,
+      "properties": {
+        "input_schema": {
+          "type": "object",
+          "description": "JSON Schema describing tool inputs."
+        },
+        "output_schema": {
+          "type": "object",
+          "description": "JSON Schema describing tool outputs."
+        }
+      }
+    },
+    "trust": {
+      "type": "object",
+      "required": ["reliability_score", "latency_ms", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "reliability_score": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Bayesian-updated reliability. Updated via POST telemetry."
+        },
+        "latency_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Median latency in milliseconds from health checks."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "degraded", "dead"],
+          "description": "Current operational status."
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": ["source_url", "install_cmd", "execute_cmd"],
+      "additionalProperties": false,
+      "properties": {
+        "source_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Canonical repository or documentation URL."
+        },
+        "install_cmd": {
+          "type": "string",
+          "description": "Single shell command to install the tool."
+        },
+        "execute_cmd": {
+          "type": "string",
+          "description": "Single shell command to verify execution."
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "aid": "langchain-v1",
+      "version": "1.0",
+      "identity": {
+        "name": "LangChain",
+        "task": "orchestrate_llm_chains"
+      },
+      "logic": {
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "prompt": { "type": "string" },
+            "chain_type": { "type": "string" }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "result": { "type": "string" },
+            "tokens_used": { "type": "integer" }
+          }
+        }
+      },
+      "trust": {
+        "reliability_score": 0.95,
+        "latency_ms": 420,
+        "status": "active"
+      },
+      "action": {
+        "source_url": "https://github.com/langchain-ai/langchain",
+        "install_cmd": "pip install langchain",
+        "execute_cmd": "python -c \"from langchain.chains import LLMChain\""
+      }
+    }
+  ]
+}
